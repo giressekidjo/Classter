@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Structure des frais — Classter</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<aside class="sidebar">
+  <a class="sidebar-brand" href="dashboard.html">
+    <div class="brand-icon"><i class="bi bi-mortarboard-fill"></i></div>
+    <div><div class="brand-text">Classter</div><div class="brand-sub">Gestion scolaire</div></div>
+  </a>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Principal</div>
+    <a class="nav-link" href="dashboard.html"><i class="bi bi-speedometer2"></i> Tableau de bord</a>
+    <a class="nav-link" href="students.html"><i class="bi bi-people"></i> Élèves</a>
+    <div class="nav-section-label">Finances</div>
+    <a class="nav-link" href="fees.html"><i class="bi bi-tags"></i> Structure des frais</a>
+    <a class="nav-link" href="payments.html"><i class="bi bi-cash-coin"></i> Paiements</a>
+    <a class="nav-link" href="pending.html"><i class="bi bi-hourglass-split"></i> En attente</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="user-avatar"><i class="bi bi-person-fill"></i></div>
+      <div><div class="user-name" id="adminName">Administrateur</div><div class="user-role">Admin</div></div>
+      <button class="logout-btn" id="logoutBtn" title="Se déconnecter"><i class="bi bi-box-arrow-right"></i></button>
+    </div>
+  </div>
+</aside>
+
+<div class="main-content">
+  <header class="topbar">
+    <button id="sidebarToggle" aria-label="Menu"><i class="bi bi-list"></i></button>
+    <div>
+      <div class="page-title">Structure des frais</div>
+      <div class="topbar-subtitle">Définir et assigner les frais scolaires</div>
+    </div>
+    <div class="ms-auto">
+      <button class="btn btn-primary btn-sm no-print" id="addFeeBtn">
+        <i class="bi bi-plus-circle me-1"></i>Ajouter un frais
+      </button>
+    </div>
+  </header>
+
+  <main class="page-body">
+    <div class="row g-4">
+
+      <!-- Left: Fee Types reference -->
+      <div class="col-lg-4">
+        <div class="card h-100">
+          <div class="card-header"><i class="bi bi-list-ul me-2 text-primary"></i>Types de frais</div>
+          <div class="table-responsive">
+            <table class="table table-sm mb-0">
+              <thead><tr><th>Type</th><th>Description</th></tr></thead>
+              <tbody id="feeTypesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Fees list -->
+      <div class="col-lg-8">
+        <div class="card mb-3">
+          <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <span><i class="bi bi-tags me-2 text-primary"></i>Frais définis <span class="badge bg-primary ms-1" id="feeCount">0</span></span>
+            <div class="d-flex gap-2">
+              <select id="filterFeeClass" class="form-select form-select-sm" style="width:auto"></select>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>Type</th>
+                  <th>Nom</th>
+                  <th>Montant</th>
+                  <th>Période</th>
+                  <th>Assigné à</th>
+                  <th class="no-print">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="feesTableBody">
+                <tr><td colspan="6" class="text-center py-4 text-muted">Chargement…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Summary by class -->
+        <div class="card">
+          <div class="card-header"><i class="bi bi-bar-chart me-2 text-primary"></i>Résumé par classe</div>
+          <div class="card-body">
+            <div class="row g-3" id="classSummary">
+              <div class="col-12 text-center text-muted py-3">Chargement…</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Add/Edit Fee Modal -->
+<div class="modal fade" id="feeModal" tabindex="-1" aria-labelledby="feeModalLabel">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="feeModalLabel">Ajouter un frais</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="feeForm" novalidate>
+          <div class="mb-3">
+            <label class="form-label">Type de frais <span class="text-danger">*</span></label>
+            <select id="feeFeeType" class="form-select" required></select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Nom du frais <span class="text-danger">*</span></label>
+            <input type="text" id="feeName" class="form-control" placeholder="ex: Scolarité 2025-2026" required />
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-6">
+              <label class="form-label">Montant (FCFA) <span class="text-danger">*</span></label>
+              <input type="number" id="feeAmount" class="form-control" min="0" step="500" placeholder="0" required />
+            </div>
+            <div class="col-6">
+              <label class="form-label">Période <span class="text-danger">*</span></label>
+              <select id="feePeriod" class="form-select" required>
+                <option value="Annuel">Annuel</option>
+                <option value="Trimestriel">Trimestriel</option>
+                <option value="Mensuel">Mensuel</option>
+                <option value="Unique">Unique</option>
+              </select>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Assigné à <span class="text-danger">*</span></label>
+            <select id="feeAppliesTo" class="form-select" required>
+              <option value="all">Tous les élèves</option>
+              <option value="class">Une classe spécifique</option>
+            </select>
+          </div>
+          <div class="mb-3" id="classTargetGroup" style="display:none">
+            <label class="form-label">Classe cible <span class="text-danger">*</span></label>
+            <select id="feeClassTarget" class="form-select"></select>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+        <button class="btn btn-primary" id="saveFeeBtn"><i class="bi bi-check-circle me-1"></i>Enregistrer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+  <div id="globalToast" class="toast" role="alert">
+    <div class="d-flex"><div class="toast-body"></div>
+    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div>
+  </div>
+</div>
+<!-- Confirm Modal -->
+<div class="modal fade" id="confirmModal" tabindex="-1">
+  <div class="modal-dialog modal-sm modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">Confirmer</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body" id="confirmModalBody">Êtes-vous sûr ?</div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Annuler</button>
+        <button class="btn btn-danger btn-sm" id="confirmModalBtn">Confirmer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="auth.js"></script>
+<script src="storage.js"></script>
+<script src="ui.js"></script>
+<script src="fees.js"></script>
+</body>
+</html>
